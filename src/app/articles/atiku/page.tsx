@@ -19,10 +19,10 @@ const SHARE_TEXT = "“I am stepping down for no one.” Join the movement on Wh
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} | ${SITE.name}` },
   description: SITE.description,
-  alternates: { canonical: "/atiku" },
+  alternates: { canonical: "/articles/atiku" },
   openGraph: {
     type: "article",
-    url: "/atiku",
+    url: "/articles/atiku",
     siteName: SITE.name,
     title: TITLE,
     description: SHARE_TEXT,

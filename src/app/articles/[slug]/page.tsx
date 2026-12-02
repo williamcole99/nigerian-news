@@ -12,8 +12,11 @@ type Props = { params: Promise<{ slug: string }> };
 // Every article is built ahead of time; unknown slugs get the 404 page.
 export const dynamicParams = false;
 
+// atiku has its own full page, so it is not built from this dynamic route.
 export function generateStaticParams() {
-  return getAllArticles().map((a) => ({ slug: a.slug }));
+  return getAllArticles()
+    .filter((a) => a.slug !== "atiku")
+    .map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

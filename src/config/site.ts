@@ -22,18 +22,13 @@ export const LINKS = {
 // prefetch: false stops Next.js loading a page ahead of a click; use it for pages that do not exist yet.
 export type NavItem = { href: string; label: string; desktopOnly?: boolean; prefetch?: false };
 
-// Header menu.
-export const MAIN_NAV: NavItem[] = [
-  { href: "/", label: "Latest" },
-  { href: "/atiku", label: "Atiku" },
-];
+// Header menu. The masthead alone is the nav, so this is currently empty.
+export const MAIN_NAV: NavItem[] = [];
 
 export const FOOTER_NAV: NavItem[] = [
   { href: "/", label: "Latest" },
-  { href: "/atiku", label: "Atiku" },
-  // No privacy or contact page yet. Remove prefetch: false once they exist.
-  { href: LINKS.privacy, label: "Privacy", prefetch: false },
-  { href: LINKS.contact, label: "Contact", prefetch: false },
+  { href: LINKS.privacy, label: "Privacy" },
+  { href: LINKS.contact, label: "Contact" },
 ];
 
 export const LEGAL =

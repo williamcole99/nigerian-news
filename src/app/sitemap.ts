@@ -2,11 +2,12 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/config/site";
 import { articlePath, getAllArticles } from "@/lib/articles";
 
-// Served at /sitemap.xml: the home page, the Atiku page and every article.
+// Served at /sitemap.xml: the home page, the legal pages and every article.
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
-    { url: absoluteUrl("/atiku"), changeFrequency: "weekly", priority: 0.8 },
+    { url: absoluteUrl("/privacy"), changeFrequency: "yearly", priority: 0.3 },
+    { url: absoluteUrl("/contact"), changeFrequency: "yearly", priority: 0.4 },
     ...getAllArticles().map((a) => ({ url: absoluteUrl(articlePath(a.slug)), changeFrequency: "monthly" as const, priority: 0.6 })),
   ];
 }

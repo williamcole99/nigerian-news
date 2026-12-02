@@ -1,5 +1,6 @@
 import type { Article } from "@/types/article";
 import smallKindnesses from "./small-kindnesses";
+import atiku from "./atiku";
 import argunguFishingFestival from "./argungu-fishing-festival";
 import namingDay from "./naming-day";
 import nokTerracottas from "./nok-terracottas";
@@ -26,6 +27,7 @@ import kofarMataDyePits from "./kofar-mata-dye-pits";
 // The article marked `featured: true` is the main article wherever it sits.
 export const ARTICLES: Article[] = [
   smallKindnesses,
+  atiku,
   argunguFishingFestival,
   namingDay,
   nokTerracottas,
