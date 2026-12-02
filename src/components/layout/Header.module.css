@@ -2,11 +2,7 @@
 .inner { display: flex; align-items: center; justify-content: space-between; height: 58px; }
 .nav { display: flex; align-items: center; gap: 22px; font: 600 14px var(--sans); color: var(--ink-2); }
 .link:hover { color: var(--red); }
-.nav .desktopOnly { display: none; }
 
 @media (max-width: 400px) {
-  .nav { gap: 10px; }
-}
-@media (min-width: 900px) {
-  .nav .desktopOnly { display: inline; }
+  .nav { gap: 14px; }
 }

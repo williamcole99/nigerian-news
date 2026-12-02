@@ -22,7 +22,7 @@ export default function ArticlesSection({ id = "articles", title = "Articles", l
         {others.length > 0 && (
           <>
             <ArticleList articles={others.slice(0, limit)} />
-            <Button href="/articles" className={s.more} data-ph-capture-attribute-name="all_articles">
+            <Button href="/" className={s.more} data-ph-capture-attribute-name="all_articles">
               See all {others.length + 1} articles
             </Button>
           </>

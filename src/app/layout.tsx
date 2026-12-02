@@ -4,7 +4,6 @@ import { Montserrat, Newsreader } from "next/font/google";
 import Analytics from "@/components/layout/Analytics";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
-import WhatsAppBar from "@/components/layout/WhatsAppBar";
 import { SITE } from "@/config/site";
 import "@/styles/globals.css";
 
@@ -39,7 +38,7 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-// Every page shares this shell: header, footer and the floating WhatsApp bar.
+// Every page shares this shell: header and footer.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`} data-scroll-behavior="smooth">
@@ -50,7 +49,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Header />
         <main id="main">{children}</main>
         <Footer />
-        <WhatsAppBar />
         <Analytics />
       </body>
     </html>
