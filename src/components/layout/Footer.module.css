@@ -1,0 +1,13 @@
+/* The bottom padding leaves room for the sticky WhatsApp bar on phones. */
+.footer { background: var(--ink); color: #a1a1aa; padding: 34px 0 110px; font: 500 13px var(--sans); }
+.inner { display: grid; gap: 20px; }
+.footer .logo { color: #fff; }
+.fnav { display: flex; flex-wrap: wrap; gap: 10px 22px; font-weight: 600; }
+.fnav a:hover { color: #fff; }
+.legal { font-size: 11px; color: #71717a; border-top: 1px solid #2a2a2e; padding-top: 16px; }
+
+@media (min-width: 900px) {
+  .footer { padding-bottom: 34px; }
+  .inner { grid-template-columns: 1fr auto; align-items: center; }
+  .legal { grid-column: 1 / -1; }
+}

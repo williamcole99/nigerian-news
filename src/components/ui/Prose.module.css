@@ -1,0 +1,7 @@
+/* --prose-leading lets a page fine-tune the line height (the home page uses 1.6). */
+.prose > p { font: 400 20px/var(--prose-leading, 1.65) var(--serif); color: #222; margin-bottom: 22px; }
+/* flow-root keeps the drop cap inside the first paragraph, even when it is only one line */
+.prose > p:first-child { display: flow-root; }
+.prose > p:first-child::first-letter { float: left; font: 700 64px/.82 var(--serif); margin: 6px 10px 0 0; color: var(--red); }
+.prose > h2 { font: 800 clamp(19px, 4.4vw, 23px)/1.25 var(--sans); letter-spacing: -.01em; margin: 38px 0 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+.prose > h2:first-of-type { margin-top: 30px; }

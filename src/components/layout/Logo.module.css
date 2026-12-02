@@ -1,0 +1,8 @@
+.logo { font: 900 19px var(--sans); letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+.mark { width: 28px; height: 28px; flex: none; }
+.logo b { color: var(--red); font-weight: 900; }
+
+@media (max-width: 400px) {
+  .logo { font-size: 17px; }
+  .mark { width: 24px; height: 24px; }
+}

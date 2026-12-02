@@ -1,0 +1,8 @@
+.pull { padding: 6px 0 6px 20px; border-left: 4px solid var(--red); }
+.pull blockquote { letter-spacing: -.01em; color: var(--ink); }
+.pull figcaption { font: 600 13px var(--sans); color: var(--mute); margin-top: 12px; }
+
+.lg { margin: 34px 0; }
+.lg blockquote { font: 600 clamp(26px, 6.4vw, 34px)/1.2 var(--serif); }
+.md { margin: 30px 0; }
+.md blockquote { font: 600 clamp(24px, 5.8vw, 30px)/1.25 var(--serif); }

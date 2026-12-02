@@ -1,0 +1,2 @@
+/* the home story is set a touch tighter than articles */
+div.story { --prose-leading: 1.6; padding-top: 30px; padding-bottom: 10px; }

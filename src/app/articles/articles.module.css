@@ -1,0 +1,6 @@
+/* page title: a little closer to the cards than on other pages, with a shorter standfirst */
+header.head { padding-bottom: 26px; }
+header.head p { margin-top: 12px; max-width: 40ch; }
+
+div.page { padding-bottom: 56px; }
+.more { margin-top: 40px; }

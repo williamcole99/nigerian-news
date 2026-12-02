@@ -1,0 +1,17 @@
+/* full-bleed photo with the headline on top */
+.hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: min(76vh, 700px); color: #fff; overflow: hidden; }
+.hero .heroImg { z-index: -2; object-fit: cover; filter: saturate(1.05) sepia(.06) contrast(1.02); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0, 0, 0, .84), rgba(0, 0, 0, .5) 46%, rgba(0, 0, 0, .16) 76%, rgba(0, 0, 0, .28)); }
+.inner { width: min(920px, 100%); margin: 0 auto; padding: 90px 18px 34px; }
+.hero h1 { font: 700 clamp(34px, 6.6vw, 64px)/1.03 var(--serif); letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 2px 24px rgba(0, 0, 0, .25); }
+.stand { font: 400 clamp(18px, 3.4vw, 23px)/1.4 var(--serif); color: rgba(255, 255, 255, .9); margin-top: 16px; max-width: 56ch; }
+.caption { font: 500 12px/1.5 var(--sans); color: var(--mute); padding-top: 9px; }
+
+/* text-only header: a touch smaller than the page header default, with no space under the byline rule */
+header.plain { padding-bottom: 0; }
+header.plain h1 { font-size: clamp(36px, 8.5vw, 56px); text-wrap: balance; }
+
+@media (min-width: 900px) {
+  .hero { min-height: min(82vh, 760px); }
+  .inner { padding: 120px 16px 44px; }
+}

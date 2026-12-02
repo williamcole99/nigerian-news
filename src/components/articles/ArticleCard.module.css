@@ -1,0 +1,21 @@
+.card { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; transition: border-color .15s; }
+.card:hover { border-color: var(--red); }
+.card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.txt { padding: 18px 20px 22px; }
+.meta { font: 700 11px var(--sans); color: var(--red); text-transform: uppercase; letter-spacing: .08em; }
+.card h3 { font: 700 23px/1.2 var(--serif); letter-spacing: -.01em; margin-top: 6px; }
+.card p { font: 500 14px/1.5 var(--sans); color: var(--mute); margin-top: 8px; }
+.card .byline { font: 600 11px var(--sans); color: var(--mute); margin-top: 12px; }
+
+/* main article */
+.main h3 { font-size: clamp(26px, 6vw, 34px); line-height: 1.12; }
+.main p { font-size: 15px; }
+
+@media (min-width: 720px) {
+  .main { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .main img { height: 100%; min-height: 320px; aspect-ratio: auto; }
+  .main .txt { align-self: center; padding: 30px 30px 32px; }
+}
+
+/* a main article without a photo stays a single column */
+.main.noImage { display: block; }

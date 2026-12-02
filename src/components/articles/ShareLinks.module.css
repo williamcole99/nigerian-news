@@ -1,0 +1,4 @@
+.share { border-top: 1px solid var(--line); margin-top: 10px; padding: 22px 0 10px; font: 600 13px var(--sans); color: var(--mute); }
+.share b { color: var(--ink); margin-right: 10px; }
+.share a { border-bottom: 1px solid #cfcac1; padding-bottom: 1px; margin-right: 16px; }
+.share a:hover { border-color: var(--red); color: var(--red); }

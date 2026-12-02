@@ -1,0 +1,23 @@
+.signup { padding: 40px 0 56px; }
+.signup h2 { font: 700 30px/1.15 var(--serif); }
+.sub { font: 500 15px/1.5 var(--sans); color: var(--ink-2); margin: 8px 0 22px; }
+
+.form { display: grid; gap: 12px; }
+.form label { font: 700 12px var(--sans); color: var(--mute); display: grid; gap: 6px; }
+.form input,
+.form select { font: 600 16px var(--sans); color: var(--ink); background: #fff; border: 1px solid #d6d2ca; border-radius: 8px; padding: 13px 14px; width: 100%; outline: none; appearance: none; -webkit-appearance: none; }
+.form select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 14px; padding-right: 40px; }
+.form input:focus,
+.form select:focus { border-color: var(--ink); }
+.form input:focus-visible,
+.form select:focus-visible { outline: 3px solid rgba(214, 31, 67, .35); outline-offset: 1px; }
+.form input[aria-invalid="true"],
+.form select[aria-invalid="true"] { border-color: var(--red); }
+
+.ph { display: grid; grid-template-columns: 72px 1fr; gap: 8px; }
+.prefix { display: grid; place-items: center; border: 1px solid #d6d2ca; border-radius: 8px; font: 700 15px var(--sans); color: var(--ink-2); background: var(--soft); }
+.consent { font: 500 11px/1.5 var(--sans); color: var(--mute); }
+
+.ok { display: none; background: #eaf7ef; border: 1px solid #bfe6cd; color: #14532d; padding: 14px; border-radius: 8px; font: 600 14px var(--sans); }
+.ok.shown { display: block; }
+.ok:focus { outline: 3px solid rgba(31, 168, 85, .5); outline-offset: 2px; }

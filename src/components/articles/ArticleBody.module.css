@@ -1,0 +1,11 @@
+div.body { padding-top: 28px; padding-bottom: 54px; }
+/* the closing line, a little bolder than the rest */
+.body > p.end { font: 600 20px/1.5 var(--serif); color: var(--ink); }
+
+.figure { margin: 28px 0; }
+.figure img { width: 100%; height: auto; border-radius: 8px; filter: saturate(1.05) sepia(.06) contrast(1.02); }
+.figure figcaption { font: 500 12px/1.5 var(--sans); color: var(--mute); margin-top: 9px; }
+
+@media (min-width: 900px) {
+  div.body { padding-top: 34px; }
+}

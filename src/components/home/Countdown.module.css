@@ -1,0 +1,11 @@
+.count { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; margin: 30px 0; }
+.count .note { font: 600 15px/1.4 var(--sans); color: var(--ink-2); margin: 0; }
+.note b { color: var(--ink); font-weight: 800; }
+.cd { display: flex; gap: 8px; }
+.unit { border: 1px solid var(--line); border-radius: 8px; min-width: 58px; padding: 7px 6px; text-align: center; }
+.unit b { display: block; font: 900 22px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.unit small { font: 700 10px var(--sans); color: var(--mute); text-transform: uppercase; letter-spacing: .08em; }
+
+@media (max-width: 400px) {
+  .unit { min-width: 54px; }
+}

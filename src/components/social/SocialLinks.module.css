@@ -1,0 +1,5 @@
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.label { font: 700 13px var(--sans); color: var(--mute); margin-right: 2px; }
+.icon { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; transition: border-color .15s; }
+.icon:hover { border-color: var(--red); }
+.icon svg { width: 18px; height: 18px; fill: var(--ink); }

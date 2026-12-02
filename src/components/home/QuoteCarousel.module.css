@@ -1,0 +1,29 @@
+.cards { padding: 24px 0 10px; background: var(--soft); margin: 16px 0 0; }
+.arrows { display: none; gap: 8px; }
+.arrows button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #d6d2ca; background: #fff; color: var(--ink); cursor: pointer; font-size: 17px; }
+.arrows button:hover { border-color: var(--red); }
+.track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 16px 18px; margin: 0 -16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.track::-webkit-scrollbar { display: none; }
+
+.card { flex: 0 0 82%; scroll-snap-align: center; border-radius: 10px; padding: 26px 22px; min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; }
+.card.q { background: #fff; border: 1px solid var(--line); }
+.q blockquote { font: 600 clamp(22px, 5.6vw, 26px)/1.25 var(--serif); }
+.q blockquote::before { content: "\201C"; display: block; font: 700 64px/.6 var(--serif); color: var(--red); margin-bottom: 10px; }
+.q cite { font: 600 12px var(--sans); font-style: normal; color: var(--mute); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 20px; }
+.q cite b { display: block; color: var(--ink); font-weight: 800; }
+.card.a { background: var(--red); color: #fff; }
+.card.a.dk { background: var(--ink); }
+.big { font: 900 clamp(52px, 14vw, 68px)/.9 var(--sans); letter-spacing: -.03em; }
+.a h3 { font: 900 19px/1.2 var(--sans); text-transform: uppercase; margin-top: 12px; }
+.a p { font: 500 14px/1.5 var(--sans); opacity: .9; margin-top: 8px; }
+
+.dots { display: flex; gap: 8px; justify-content: center; padding-bottom: 22px; }
+.dots button { flex: none; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #cfcac1; cursor: pointer; transition: background .2s, width .2s; }
+.dots button[aria-current="true"] { background: var(--red); width: 22px; border-radius: 4px; }
+
+@media (min-width: 900px) {
+  .arrows { display: flex; }
+  .track { padding: 2px 0 24px; margin: 0; }
+  .card { flex: 0 0 calc((100% - 28px) / 3); min-height: 330px; }
+  .dots { display: none; }
+}

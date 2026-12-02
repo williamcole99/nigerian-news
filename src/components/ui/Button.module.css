@@ -1,0 +1,16 @@
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 800 15px var(--sans); border: 0; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background .15s, transform .15s; }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+
+.whatsapp { background: var(--green); color: #fff; }
+.whatsapp:hover { background: var(--green-d); }
+.dark { background: var(--ink); color: #fff; }
+.dark:hover { background: #000; }
+
+.sm { font-size: 13px; padding: 9px 16px; }
+.md { padding: 15px 22px; }
+.lg { font-size: 16px; padding: 16px 26px; }
+
+@media (max-width: 400px) {
+  .sm { font-size: 12px; padding: 8px 12px; }
+}

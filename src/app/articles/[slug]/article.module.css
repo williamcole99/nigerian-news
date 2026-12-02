@@ -1,0 +1,2 @@
+/* article text sits 18px from the screen edge (16px on other pages) */
+.article { --gutter: 18px; }
