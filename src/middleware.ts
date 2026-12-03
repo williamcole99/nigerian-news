@@ -27,6 +27,8 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.redirect(target, 307);
   response.headers.set("Vary", "User-Agent");
   response.headers.set("Cache-Control", "private, no-store");
+  // Start the TLS connection to the shop while the browser is still handling this redirect.
+  response.headers.set("Link", "<https://roammerchandise.com/>; rel=preconnect");
   return response;
 }
 
