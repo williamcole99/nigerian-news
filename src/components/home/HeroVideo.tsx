@@ -18,7 +18,7 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     if (!v) return;
 
     // Engagement tracking: play, pause, 25/50/75/100% progress, and time watched when the reader leaves.
-    const vs = { seconds: 0, last: 0, playing: false, marks: {} as Record<number, boolean>, pos: 0 };
+    const vs = { seconds: 0, last: 0, playing: false, finished: false, marks: {} as Record<number, boolean>, pos: 0 };
     let lastFlush = 0;
     const send = (event: string, props: Record<string, unknown>) => track(event, { video_id: videoId, ...props });
     const accrue = () => {
@@ -39,7 +39,10 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     const onTime = () => {
       const dur = v.duration;
       if (!dur) return;
-      if (v.currentTime + 1 < vs.pos) vs.marks = {}; // looped or rewound
+      if (v.currentTime + 1 < vs.pos) {
+        vs.marks = {}; // looped or rewound
+        vs.finished = false;
+      }
       vs.pos = v.currentTime;
       const pct = Math.round((v.currentTime / dur) * 100);
       for (const m of [25, 50, 75, 100]) {
@@ -48,6 +51,25 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
           send("video_progress", { percent: m, position: Math.round(v.currentTime), seconds_watched: Math.round(vs.seconds) });
         }
       }
+      if (pct >= 100 && !vs.finished) {
+        vs.finished = true;
+        send("video_finish", {
+          percent_watched: 100,
+          duration: Math.round(dur),
+          seconds_watched: Math.round(vs.seconds),
+        });
+      }
+    };
+    const onEnded = () => {
+      if (vs.finished) return;
+      vs.finished = true;
+      accrue();
+      const dur = v.duration || 0;
+      send("video_finish", {
+        percent_watched: 100,
+        duration: Math.round(dur),
+        seconds_watched: Math.round(vs.seconds),
+      });
     };
     const flush = () => {
       const now = Date.now();
@@ -69,6 +91,7 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     v.addEventListener("play", onPlay);
     v.addEventListener("pause", onPause);
     v.addEventListener("timeupdate", onTime);
+    v.addEventListener("ended", onEnded);
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", onVisibility);
 
@@ -83,6 +106,7 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
       v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
       v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("ended", onEnded);
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibility);
       flush(); // leaving the page inside the site
