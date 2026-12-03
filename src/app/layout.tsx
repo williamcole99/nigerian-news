@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Montserrat, Newsreader } from "next/font/google";
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import Analytics from "@/components/layout/Analytics";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main">{children}</main>
         <Footer />
         <Analytics />
+        <VercelAnalytics />
       </body>
     </html>
   );

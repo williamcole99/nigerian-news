@@ -97,6 +97,7 @@ export default function QuoteCarousel({ id, title, items }: { id: string; title:
               onClick={() => goTo(i)}
               aria-label={`Go to item ${i + 1} of ${items.length}`}
               aria-current={i === active ? "true" : "false"}
+              data-ph-capture-attribute-name={`carousel_dot_${i + 1}`}
             />
           ))}
         </div>

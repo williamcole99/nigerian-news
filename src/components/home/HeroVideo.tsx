@@ -107,7 +107,19 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
   return (
     <Container as="figure" className={s.lead}>
       <div className={s.vid}>
-        <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" aria-label={label} onClick={togglePlay} />
+        <video
+          ref={ref}
+          src={src}
+          poster={poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-label={label}
+          onClick={togglePlay}
+          data-ph-capture-attribute-name="video_click"
+        />
         <button
           className={s.play}
           type="button"
