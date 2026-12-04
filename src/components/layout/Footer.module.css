@@ -3,9 +3,7 @@
 .footer .logo { color: #fff; }
 .fnav { display: flex; flex-wrap: wrap; gap: 10px 22px; font-weight: 600; }
 .fnav a:hover { color: #fff; }
-.legal { font-size: 11px; color: #71717a; border-top: 1px solid #2a2a2e; padding-top: 16px; }
 
 @media (min-width: 900px) {
   .inner { grid-template-columns: 1fr auto; align-items: center; }
-  .legal { grid-column: 1 / -1; }
 }

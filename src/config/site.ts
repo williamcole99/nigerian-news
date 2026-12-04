@@ -31,9 +31,6 @@ export const FOOTER_NAV: NavItem[] = [
   { href: LINKS.contact, label: "Contact" },
 ];
 
-export const LEGAL =
-  'Footage: Atiku Abubakar official channels. Music: "Five Armies" by Kevin MacLeod (incompetech.com), CC BY 4.0. Images: Nigerian News.';
-
 export function absoluteUrl(path: string) {
   return new URL(path, SITE.url).toString();
 }

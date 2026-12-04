@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Container from "@/components/ui/Container";
 import Logo from "./Logo";
-import { FOOTER_NAV, LEGAL } from "@/config/site";
+import { FOOTER_NAV } from "@/config/site";
 import s from "./Footer.module.css";
 
 export default function Footer() {
@@ -21,7 +21,6 @@ export default function Footer() {
             </Link>
           ))}
         </nav>
-        <p className={s.legal}>{LEGAL}</p>
       </Container>
     </footer>
   );
