@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Container from "@/components/ui/Container";
 import { useMediaState } from "@/hooks/useMediaState";
 import { track } from "@/lib/analytics";
@@ -13,12 +13,23 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
   const ref = useRef<HTMLVideoElement>(null);
   const { playing, muted } = useMediaState(ref);
 
+  // Stable so React does not replay the video on every state render (which would undo a pause).
+  const setRef = useCallback((el: HTMLVideoElement | null) => {
+    ref.current = el;
+    if (!el) return;
+    el.muted = true;
+    el.defaultMuted = true;
+    el.playsInline = true;
+    const attempt = el.play();
+    if (attempt?.catch) attempt.catch(() => {});
+  }, []);
+
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
 
     // Engagement tracking: play, pause, 25/50/75/100% progress, and time watched when the reader leaves.
-    const vs = { seconds: 0, last: 0, playing: false, marks: {} as Record<number, boolean>, pos: 0 };
+    const vs = { seconds: 0, last: 0, playing: false, finished: false, marks: {} as Record<number, boolean>, pos: 0 };
     let lastFlush = 0;
     const send = (event: string, props: Record<string, unknown>) => track(event, { video_id: videoId, ...props });
     const accrue = () => {
@@ -32,6 +43,7 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
       send("video_play", { position: Math.round(v.currentTime) });
     };
     const onPause = () => {
+      if (v.currentTime > 0) everPlayed = true;
       accrue();
       vs.playing = false;
       send("video_pause", { position: Math.round(v.currentTime), seconds_watched: Math.round(vs.seconds) });
@@ -39,7 +51,11 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     const onTime = () => {
       const dur = v.duration;
       if (!dur) return;
-      if (v.currentTime + 1 < vs.pos) vs.marks = {}; // looped or rewound
+      if (v.currentTime > 0) everPlayed = true;
+      if (v.currentTime + 1 < vs.pos) {
+        vs.marks = {}; // looped or rewound
+        vs.finished = false;
+      }
       vs.pos = v.currentTime;
       const pct = Math.round((v.currentTime / dur) * 100);
       for (const m of [25, 50, 75, 100]) {
@@ -48,6 +64,25 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
           send("video_progress", { percent: m, position: Math.round(v.currentTime), seconds_watched: Math.round(vs.seconds) });
         }
       }
+      if (pct >= 100 && !vs.finished) {
+        vs.finished = true;
+        send("video_finish", {
+          percent_watched: 100,
+          duration: Math.round(dur),
+          seconds_watched: Math.round(vs.seconds),
+        });
+      }
+    };
+    const onEnded = () => {
+      if (vs.finished) return;
+      vs.finished = true;
+      accrue();
+      const dur = v.duration || 0;
+      send("video_finish", {
+        percent_watched: 100,
+        duration: Math.round(dur),
+        seconds_watched: Math.round(vs.seconds),
+      });
     };
     const flush = () => {
       const now = Date.now();
@@ -58,33 +93,85 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
       const pct = v.duration ? Math.round((v.currentTime / v.duration) * 100) : 0;
       send("video_leave", { percent_watched: pct, position: Math.round(v.currentTime), seconds_watched: Math.round(vs.seconds) });
     };
+
+    // Autoplay is only allowed while muted. Never unmute on our own: on cheap
+    // Android WebViews unmuting pauses the element, which is what made playback
+    // fail under load. Sound stays a manual button.
+    let everPlayed = v.currentTime > 0 || !v.paused;
+    const started = () => {
+      everPlayed = true;
+      window.clearInterval(retry);
+    };
+    const tryPlay = () => {
+      if (everPlayed) return;
+      if (!v.muted) v.muted = true;
+      v.playsInline = true;
+      const attempt = v.play();
+      if (attempt?.catch) attempt.catch(() => {});
+    };
+    // Some browsers reject the first call and some stall while the file buffers.
+    // Keep retrying cheaply until the element is genuinely playing.
+    const retry = window.setInterval(tryPlay, 500);
+    const stopRetry = window.setTimeout(() => window.clearInterval(retry), 30_000);
+
     const onVisibility = () => {
       if (document.visibilityState === "hidden") flush();
       else {
         vs.last = performance.now();
         vs.playing = !v.paused;
+        tryPlay();
       }
+    };
+    const onPageShow = () => tryPlay();
+    // If a browser still refuses, the first interaction starts it (still muted).
+    const unlock = (event: Event) => {
+      if (everPlayed) return;
+      // The sound button handles its own toggle.
+      const target = event.target as Element | null;
+      if (target?.closest?.('[data-ph-capture-attribute-name="sound_toggle"]')) return;
+      tryPlay();
     };
 
     v.addEventListener("play", onPlay);
+    v.addEventListener("playing", started);
     v.addEventListener("pause", onPause);
     v.addEventListener("timeupdate", onTime);
+    v.addEventListener("ended", onEnded);
+    for (const e of ["loadedmetadata", "loadeddata", "canplay", "canplaythrough", "stalled", "waiting"] as const) {
+      v.addEventListener(e, tryPlay);
+    }
+    window.addEventListener("pageshow", onPageShow);
     window.addEventListener("pagehide", flush);
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("touchstart", unlock, { passive: true });
+    window.addEventListener("click", unlock);
+    window.addEventListener("keydown", unlock);
+    window.addEventListener("scroll", unlock, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Browsers only autoplay muted video, and React does not always put `muted` in the server HTML.
     v.muted = true;
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) v.pause();
-    else if (!v.paused) onPlay(); // already autoplaying before this code ran
-    else v.play()?.catch(() => {});
+    v.defaultMuted = true;
+    tryPlay();
 
     return () => {
       v.removeEventListener("play", onPlay);
+      v.removeEventListener("playing", started);
       v.removeEventListener("pause", onPause);
       v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("ended", onEnded);
+      for (const e of ["loadedmetadata", "loadeddata", "canplay", "canplaythrough", "stalled", "waiting"] as const) {
+        v.removeEventListener(e, tryPlay);
+      }
+      window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener("pagehide", flush);
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("touchstart", unlock);
+      window.removeEventListener("click", unlock);
+      window.removeEventListener("keydown", unlock);
+      window.removeEventListener("scroll", unlock);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.clearInterval(retry);
+      window.clearTimeout(stopRetry);
       flush(); // leaving the page inside the site
     };
   }, [videoId]);
@@ -94,20 +181,48 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     if (!v) return;
     v.muted = !v.muted;
     // Turning the sound on carries on from the current spot; a paused video starts playing so it can be heard.
-    if (!v.muted && v.paused) v.play()?.catch(() => {});
+    // If unmuting is refused, fall back to muted playback so the video never sits paused.
+    if (v.paused) resume();
+  }
+
+  function resume() {
+    const v = ref.current;
+    if (!v) return;
+    const attempt = v.play();
+    if (attempt?.catch) {
+      attempt.catch(() => {
+        v.muted = true;
+        v.play()?.catch(() => {});
+      });
+    }
   }
 
   function togglePlay() {
     const v = ref.current;
     if (!v) return;
-    if (v.paused) v.play()?.catch(() => {});
+    if (v.paused) resume();
     else v.pause();
   }
 
   return (
     <Container as="figure" className={s.lead}>
       <div className={s.vid}>
-        <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" aria-label={label} onClick={togglePlay} />
+        <video
+          ref={setRef}
+          src={src}
+          poster={poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          webkit-playsinline="true"
+          x5-playsinline="true"
+          x5-video-player-type="h5"
+          preload="auto"
+          aria-label={label}
+          onClick={togglePlay}
+          data-ph-capture-attribute-name="video_click"
+        />
         <button
           className={s.play}
           type="button"
