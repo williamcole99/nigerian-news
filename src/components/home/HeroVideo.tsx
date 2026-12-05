@@ -37,12 +37,19 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
       if (vs.playing && vs.last) vs.seconds += (now - vs.last) / 1000;
       vs.last = now;
     };
+    // One video_play per start. A start can be counted twice: by the mount check below and
+    // again by its `play` event if that is still queued, so the second one is skipped.
+    // A pause closes the start, so the next play counts again.
+    let startCounted = false;
     const onPlay = () => {
+      if (startCounted) return;
+      startCounted = true;
       accrue();
       vs.playing = true;
       send("video_play", { position: Math.round(v.currentTime) });
     };
     const onPause = () => {
+      startCounted = false;
       if (v.currentTime > 0) everPlayed = true;
       accrue();
       vs.playing = false;
@@ -151,6 +158,12 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
 
     v.muted = true;
     v.defaultMuted = true;
+    // The server HTML has `autoplay` and setRef calls play() during commit, so playback has
+    // usually started before the `play` listener above existed and its event is already gone.
+    // Count that start from the element's state; no event can slip in between, since this all
+    // runs in one task.
+    if (!v.paused) onPlay();
+    else if (v.currentTime > 0) send("video_play", { position: Math.round(v.currentTime) }); // started and stopped already
     tryPlay();
 
     return () => {
