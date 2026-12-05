@@ -54,7 +54,7 @@ export default function AtikuPage() {
         </PageHeader>
 
         <HeroVideo
-          src="/hero.mp4"
+          src="/hero2.mp4"
           poster="/poster.jpg"
           label="Atiku Abubakar answering the rumours that he is stepping down"
           caption="Atiku Abubakar answers the rumours."
