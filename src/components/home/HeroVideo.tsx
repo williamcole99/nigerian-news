@@ -19,6 +19,7 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     if (!el) return;
     el.muted = true;
     el.defaultMuted = true;
+    el.playsInline = true;
     const attempt = el.play();
     if (attempt?.catch) attempt.catch(() => {});
   }, []);
@@ -92,93 +93,85 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
       const pct = v.duration ? Math.round((v.currentTime / v.duration) * 100) : 0;
       send("video_leave", { percent_watched: pct, position: Math.round(v.currentTime), seconds_watched: Math.round(vs.seconds) });
     };
+
+    // Autoplay is only allowed while muted. Never unmute on our own: on cheap
+    // Android WebViews unmuting pauses the element, which is what made playback
+    // fail under load. Sound stays a manual button.
+    let everPlayed = v.currentTime > 0 || !v.paused;
+    const started = () => {
+      everPlayed = true;
+      window.clearInterval(retry);
+    };
+    const tryPlay = () => {
+      if (everPlayed) return;
+      if (!v.muted) v.muted = true;
+      v.playsInline = true;
+      const attempt = v.play();
+      if (attempt?.catch) attempt.catch(() => {});
+    };
+    // Some browsers reject the first call and some stall while the file buffers.
+    // Keep retrying cheaply until the element is genuinely playing.
+    const retry = window.setInterval(tryPlay, 500);
+    const stopRetry = window.setTimeout(() => window.clearInterval(retry), 30_000);
+
     const onVisibility = () => {
       if (document.visibilityState === "hidden") flush();
       else {
         vs.last = performance.now();
         vs.playing = !v.paused;
+        tryPlay();
       }
     };
-
-    v.addEventListener("play", onPlay);
-    v.addEventListener("pause", onPause);
-    v.addEventListener("timeupdate", onTime);
-    v.addEventListener("ended", onEnded);
-    window.addEventListener("pagehide", flush);
-    document.addEventListener("visibilitychange", onVisibility);
-
-    // Autoplay is only allowed while muted. Start muted, then try to turn the sound on as soon as it plays.
-    v.muted = true;
-    v.defaultMuted = true;
-    let everPlayed = v.currentTime > 0;
-    const tryPlay = () => {
-      if (everPlayed || !v.paused) return;
-      // Muted playback is the only kind every browser allows on load; sound is tried below.
-      v.muted = true;
-      const attempt = v.play();
-      if (attempt?.catch) attempt.catch(() => {});
-    };
-    const markPlayed = () => {
-      everPlayed = true;
-    };
-    const unmute = () => {
-      if (!v.muted || v.paused) return;
-      v.muted = false;
-      // Safari may pause when unmuted without a gesture. If it does, keep playing muted.
-      window.setTimeout(() => {
-        if (v.paused && everPlayed) {
-          v.muted = true;
-          v.play()?.catch(() => {});
-        }
-      }, 400);
-    };
-    // Keep trying for a few seconds: the file is large and some browsers block the first attempt.
-    const timers = [0, 300, 800, 1600, 3000].map((ms) => window.setTimeout(tryPlay, ms));
-    const soundTimers = [600, 2500].map((ms) => window.setTimeout(unmute, ms));
-    // If a browser still blocks playback, the first tap or key starts it with sound.
+    const onPageShow = () => tryPlay();
+    // If a browser still refuses, the first interaction starts it (still muted).
     const unlock = (event: Event) => {
       if (everPlayed) return;
       // The sound button handles its own toggle.
       const target = event.target as Element | null;
       if (target?.closest?.('[data-ph-capture-attribute-name="sound_toggle"]')) return;
-      window.setTimeout(() => {
-        if (everPlayed) return;
-        v.muted = false;
-        const attempt = v.play();
-        if (attempt?.catch) {
-          attempt.catch(() => {
-            v.muted = true;
-            v.play()?.catch(() => {});
-          });
-        }
-      }, 150);
+      tryPlay();
     };
-    if (!v.paused) {
-      markPlayed();
-      onPlay(); // already autoplaying before this code ran
-    } else tryPlay();
-    v.addEventListener("play", markPlayed);
-    v.addEventListener("canplay", tryPlay);
+
+    v.addEventListener("play", onPlay);
+    v.addEventListener("playing", started);
+    v.addEventListener("pause", onPause);
+    v.addEventListener("timeupdate", onTime);
+    v.addEventListener("ended", onEnded);
+    for (const e of ["loadedmetadata", "loadeddata", "canplay", "canplaythrough", "stalled", "waiting"] as const) {
+      v.addEventListener(e, tryPlay);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("pagehide", flush);
     window.addEventListener("pointerdown", unlock);
-    window.addEventListener("touchstart", unlock);
+    window.addEventListener("touchstart", unlock, { passive: true });
     window.addEventListener("click", unlock);
     window.addEventListener("keydown", unlock);
+    window.addEventListener("scroll", unlock, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+
+    v.muted = true;
+    v.defaultMuted = true;
+    tryPlay();
 
     return () => {
       v.removeEventListener("play", onPlay);
+      v.removeEventListener("playing", started);
       v.removeEventListener("pause", onPause);
       v.removeEventListener("timeupdate", onTime);
       v.removeEventListener("ended", onEnded);
-      v.removeEventListener("play", markPlayed);
-      v.removeEventListener("canplay", tryPlay);
+      for (const e of ["loadedmetadata", "loadeddata", "canplay", "canplaythrough", "stalled", "waiting"] as const) {
+        v.removeEventListener(e, tryPlay);
+      }
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("pagehide", flush);
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("touchstart", unlock);
       window.removeEventListener("click", unlock);
       window.removeEventListener("keydown", unlock);
-      timers.forEach((t) => clearTimeout(t));
-      soundTimers.forEach((t) => clearTimeout(t));
-      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("scroll", unlock);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.clearInterval(retry);
+      window.clearTimeout(stopRetry);
       flush(); // leaving the page inside the site
     };
   }, [videoId]);
@@ -188,13 +181,26 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     if (!v) return;
     v.muted = !v.muted;
     // Turning the sound on carries on from the current spot; a paused video starts playing so it can be heard.
-    if (!v.muted && v.paused) v.play()?.catch(() => {});
+    // If unmuting is refused, fall back to muted playback so the video never sits paused.
+    if (v.paused) resume();
+  }
+
+  function resume() {
+    const v = ref.current;
+    if (!v) return;
+    const attempt = v.play();
+    if (attempt?.catch) {
+      attempt.catch(() => {
+        v.muted = true;
+        v.play()?.catch(() => {});
+      });
+    }
   }
 
   function togglePlay() {
     const v = ref.current;
     if (!v) return;
-    if (v.paused) v.play()?.catch(() => {});
+    if (v.paused) resume();
     else v.pause();
   }
 
