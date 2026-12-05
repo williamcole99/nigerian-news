@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import ArticleCard from "@/components/articles/ArticleCard";
 import ArticleList from "@/components/articles/ArticleList";
-import HeroVideo from "@/components/home/HeroVideo";
 import Container from "@/components/ui/Container";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -27,13 +26,6 @@ export default function HomePage() {
   return (
     <>
       <PageHeader title={TITLE} dek={DESCRIPTION} size="wide" className={s.head} />
-
-      <HeroVideo
-        src="/hero2.mp4"
-        poster="/poster.jpg"
-        label="Nigerian News film"
-        caption="Stories of peace, love, unity and culture from across Nigeria."
-      />
 
       <Container size="wide" className={s.page}>
         {main && <ArticleCard article={main} main />}
