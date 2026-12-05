@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Container from "@/components/ui/Container";
 import { useMediaState } from "@/hooks/useMediaState";
 import { track } from "@/lib/analytics";
@@ -12,6 +12,14 @@ type Props = { src: string; poster: string; label: string; caption: string; vide
 export default function HeroVideo({ src, poster, label, caption, videoId = "hero" }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const { playing, muted } = useMediaState(ref);
+
+  // Stable so React does not replay the video on every state render (which would undo a pause).
+  const setRef = useCallback((el: HTMLVideoElement | null) => {
+    ref.current = el;
+    if (!el) return;
+    el.muted = true;
+    el.defaultMuted = true;
+  }, []);
 
   useEffect(() => {
     const v = ref.current;
@@ -32,6 +40,7 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
       send("video_play", { position: Math.round(v.currentTime) });
     };
     const onPause = () => {
+      if (v.currentTime > 0) everPlayed = true;
       accrue();
       vs.playing = false;
       send("video_pause", { position: Math.round(v.currentTime), seconds_watched: Math.round(vs.seconds) });
@@ -39,6 +48,7 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     const onTime = () => {
       const dur = v.duration;
       if (!dur) return;
+      if (v.currentTime > 0) everPlayed = true;
       if (v.currentTime + 1 < vs.pos) {
         vs.marks = {}; // looped or rewound
         vs.finished = false;
@@ -95,18 +105,79 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Browsers only autoplay muted video, and React does not always put `muted` in the server HTML.
+    // Autoplay is only allowed while muted. Start muted, then try to turn the sound on as soon as it plays.
     v.muted = true;
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) v.pause();
-    else if (!v.paused) onPlay(); // already autoplaying before this code ran
-    else v.play()?.catch(() => {});
+    v.defaultMuted = true;
+    let everPlayed = v.currentTime > 0;
+    const tryPlay = () => {
+      if (everPlayed || !v.paused) return;
+      if (v.muted) {
+        // Try with sound first. If the browser refuses, fall back to muted so it still plays.
+        v.muted = false;
+        const attempt = v.play();
+        if (attempt) {
+          attempt.catch(() => {
+            v.muted = true;
+            v.play()?.catch(() => {});
+          });
+        }
+        return;
+      }
+      v.play()?.catch(() => {});
+    };
+    const markPlayed = () => {
+      everPlayed = true;
+    };
+    const unmute = () => {
+      if (!v.muted || v.paused) return;
+      v.muted = false;
+      // Safari may pause when unmuted without a gesture. If it does, keep playing muted.
+      window.setTimeout(() => {
+        if (v.paused && everPlayed) {
+          v.muted = true;
+          v.play()?.catch(() => {});
+        }
+      }, 400);
+    };
+    // Keep trying for a few seconds: the file is large and some browsers block the first attempt.
+    const timers = [0, 300, 800, 1600, 3000].map((ms) => window.setTimeout(tryPlay, ms));
+    const soundTimers = [600, 2500].map((ms) => window.setTimeout(unmute, ms));
+    // If a browser still blocks playback, the first tap or key starts it with sound.
+    const unlock = () => {
+      if (everPlayed) return;
+      window.setTimeout(() => {
+        if (everPlayed) return;
+        v.muted = false;
+        v.play()?.catch(() => {
+          v.muted = true;
+          v.play()?.catch(() => {});
+        });
+      }, 150);
+    };
+    if (!v.paused) {
+      markPlayed();
+      onPlay(); // already autoplaying before this code ran
+    } else tryPlay();
+    v.addEventListener("play", markPlayed);
+    v.addEventListener("canplay", tryPlay);
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("touchstart", unlock);
+    window.addEventListener("click", unlock);
+    window.addEventListener("keydown", unlock);
 
     return () => {
       v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
       v.removeEventListener("timeupdate", onTime);
       v.removeEventListener("ended", onEnded);
+      v.removeEventListener("play", markPlayed);
+      v.removeEventListener("canplay", tryPlay);
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("touchstart", unlock);
+      window.removeEventListener("click", unlock);
+      window.removeEventListener("keydown", unlock);
+      timers.forEach((t) => clearTimeout(t));
+      soundTimers.forEach((t) => clearTimeout(t));
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibility);
       flush(); // leaving the page inside the site
@@ -132,13 +203,16 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     <Container as="figure" className={s.lead}>
       <div className={s.vid}>
         <video
-          ref={ref}
+          ref={setRef}
           src={src}
           poster={poster}
           autoPlay
           muted
           loop
           playsInline
+          webkit-playsinline="true"
+          x5-playsinline="true"
+          x5-video-player-type="h5"
           preload="auto"
           aria-label={label}
           onClick={togglePlay}
