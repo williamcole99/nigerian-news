@@ -19,6 +19,8 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     if (!el) return;
     el.muted = true;
     el.defaultMuted = true;
+    const attempt = el.play();
+    if (attempt?.catch) attempt.catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -111,19 +113,10 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     let everPlayed = v.currentTime > 0;
     const tryPlay = () => {
       if (everPlayed || !v.paused) return;
-      if (v.muted) {
-        // Try with sound first. If the browser refuses, fall back to muted so it still plays.
-        v.muted = false;
-        const attempt = v.play();
-        if (attempt) {
-          attempt.catch(() => {
-            v.muted = true;
-            v.play()?.catch(() => {});
-          });
-        }
-        return;
-      }
-      v.play()?.catch(() => {});
+      // Muted playback is the only kind every browser allows on load; sound is tried below.
+      v.muted = true;
+      const attempt = v.play();
+      if (attempt?.catch) attempt.catch(() => {});
     };
     const markPlayed = () => {
       everPlayed = true;
@@ -143,15 +136,21 @@ export default function HeroVideo({ src, poster, label, caption, videoId = "hero
     const timers = [0, 300, 800, 1600, 3000].map((ms) => window.setTimeout(tryPlay, ms));
     const soundTimers = [600, 2500].map((ms) => window.setTimeout(unmute, ms));
     // If a browser still blocks playback, the first tap or key starts it with sound.
-    const unlock = () => {
+    const unlock = (event: Event) => {
       if (everPlayed) return;
+      // The sound button handles its own toggle.
+      const target = event.target as Element | null;
+      if (target?.closest?.('[data-ph-capture-attribute-name="sound_toggle"]')) return;
       window.setTimeout(() => {
         if (everPlayed) return;
         v.muted = false;
-        v.play()?.catch(() => {
-          v.muted = true;
-          v.play()?.catch(() => {});
-        });
+        const attempt = v.play();
+        if (attempt?.catch) {
+          attempt.catch(() => {
+            v.muted = true;
+            v.play()?.catch(() => {});
+          });
+        }
       }, 150);
     };
     if (!v.paused) {
