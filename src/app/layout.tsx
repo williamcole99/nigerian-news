@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Montserrat, Newsreader } from "next/font/google";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import Analytics from "@/components/layout/Analytics";
+import GoogleAnalytics from "@/components/layout/GoogleAnalytics";
 import PageTracking from "@/components/layout/PageTracking";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${sans.variable} ${serif.variable}`} data-scroll-behavior="smooth">
       <head>
         <Analytics />
+        <GoogleAnalytics />
       </head>
       <body>
         <a className="skip" href="#main">
