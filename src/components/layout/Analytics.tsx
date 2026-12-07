@@ -1,9 +1,15 @@
-import Script from "next/script";
-
 // PostHog analytics. Loads only when NEXT_PUBLIC_POSTHOG_KEY is set (in Vercel, or .env.local for
 // local development). Crawlers are skipped so bot visits do not count as page views.
+//
+// Rendered inside <head> by the root layout as a plain inline script, so it runs while the HTML is
+// still being parsed, before the Next.js bundles have downloaded, and starts fetching the PostHog
+// library at once. Readers who close the page in the first seconds are then still counted. Do not
+// move it back to next/script: afterInteractive waits for hydration, and an inline beforeInteractive
+// script is only queued for the Next.js runtime, so it waits for the bundles too.
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
+// The snippet below loads array.js from this host; events go to HOST.
+const ASSETS = HOST.replace(".i.posthog.com", "-assets.i.posthog.com");
 
 const SNIPPET = `(function(){
   var KEY=${JSON.stringify(KEY ?? "")};
@@ -17,11 +23,14 @@ const SNIPPET = `(function(){
 // window.__phQueue until lib/analytics.ts sends them once PostHog has loaded. Do not hand them to
 // the stub here: capture calls queued on the stub at this point are never sent (posthog-js 1.457).
 
+// Goes inside <head>: preconnects to both PostHog hosts, then runs the snippet.
 export default function Analytics() {
   if (!KEY) return null;
   return (
-    <Script id="posthog" strategy="afterInteractive">
-      {SNIPPET}
-    </Script>
+    <>
+      <link rel="preconnect" href={ASSETS} crossOrigin="anonymous" />
+      <link rel="preconnect" href={HOST} crossOrigin="anonymous" />
+      <script id="posthog" dangerouslySetInnerHTML={{ __html: SNIPPET }} />
+    </>
   );
 }

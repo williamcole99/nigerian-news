@@ -44,6 +44,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`} data-scroll-behavior="smooth">
+      <head>
+        <Analytics />
+      </head>
       <body>
         <a className="skip" href="#main">
           Skip to content
@@ -51,7 +54,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Header />
         <main id="main">{children}</main>
         <Footer />
-        <Analytics />
         <PageTracking />
         <VercelAnalytics />
       </body>
